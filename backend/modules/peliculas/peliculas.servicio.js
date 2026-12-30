@@ -1,7 +1,7 @@
 // Operaciones del CRUD. Recibe el gestor de eventos desde fuera,
 // así las pruebas pueden usar uno simulado.
 const { randomUUID } = require('node:crypto');
-const { AppError } = require('../errores');
+const { AppError } = require('../../common/errores');
 const { validateMovie } = require('./pelicula.modelo');
 const { buildEvent, selectMovieEvents, rebuildMovies } = require('./pelicula.eventos');
 

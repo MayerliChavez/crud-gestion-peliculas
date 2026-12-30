@@ -1,6 +1,6 @@
 // Punto de entrada: lee la configuración y enciende el servidor.
-const { loadConfig } = require('./src/config');
-const { createApp } = require('./src/app');
+const { loadConfig } = require('./config');
+const { createApp } = require('./app');
 
 const { port, eventManagerUrl } = loadConfig();
 

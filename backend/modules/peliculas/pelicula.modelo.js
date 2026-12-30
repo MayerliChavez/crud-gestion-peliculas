@@ -1,5 +1,5 @@
 // Reglas de una película. No sabe nada de HTTP ni del Event Manager.
-const { AppError } = require('../errores');
+const { AppError } = require('../../common/errores');
 
 const TEXT_FIELDS = {
   titulo: { label: 'El título', max: 120 },

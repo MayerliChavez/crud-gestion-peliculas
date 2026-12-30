@@ -1,5 +1,5 @@
 // Único archivo que conoce la dirección y el formato HTTP del EPN Event Manager.
-const { AppError } = require('../errores');
+const { AppError } = require('../../common/errores');
 
 const TIMEOUT_MS = 5000;
 

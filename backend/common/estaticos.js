@@ -1,8 +1,8 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { AppError } = require('../errores');
+const { AppError } = require('./errores');
 
-const PUBLIC_DIR = path.join(__dirname, '..', '..', 'public');
+const FRONTEND_DIR = path.join(__dirname, '..', '..', 'frontend');
 
 const CONTENT_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -11,23 +11,23 @@ const CONTENT_TYPES = {
   '.svg': 'image/svg+xml',
 };
 
-// Solo entrega archivos que estén dentro de public/ y tengan un tipo conocido.
-function resolvePublicFile(pathname) {
+// Solo entrega archivos que estén dentro de frontend/ y tengan un tipo conocido.
+function resolveFile(pathname) {
   let relative;
   try {
     relative = decodeURIComponent(pathname === '/' ? '/index.html' : pathname);
   } catch {
     return null;
   }
-  const file = path.join(PUBLIC_DIR, relative);
-  const allowed = file.startsWith(PUBLIC_DIR + path.sep)
+  const file = path.join(FRONTEND_DIR, relative);
+  const allowed = file.startsWith(FRONTEND_DIR + path.sep)
     && !relative.includes('\0')
     && CONTENT_TYPES[path.extname(file)];
   return allowed ? file : null;
 }
 
 async function serveStatic(request, response, pathname) {
-  const file = ['GET', 'HEAD'].includes(request.method) ? resolvePublicFile(pathname) : null;
+  const file = ['GET', 'HEAD'].includes(request.method) ? resolveFile(pathname) : null;
   if (!file) throw new AppError(404, 'No encontrado');
 
   let content;

@@ -4,8 +4,8 @@
   "private": true,
   "description": "CRUD ligero de películas que registra sus eventos en EPN Event Manager",
   "scripts": {
-    "start": "node server.js",
-    "start:dev": "node --watch server.js",
+    "start": "node backend/server.js",
+    "start:dev": "node --watch backend/server.js",
     "test": "node --test"
   },
   "engines": {

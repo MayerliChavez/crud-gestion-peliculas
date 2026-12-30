@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { after, before, beforeEach, test } = require('node:test');
 const http = require('node:http');
-const { createApp } = require('../src/app');
+const { createApp } = require('../backend/app');
 
 const MOVIE = {
   titulo: 'Interestelar',
@@ -77,13 +77,13 @@ test('sirve la interfaz y sus estilos claros', async () => {
   assert.equal(page.status, 200);
   assert.match(await page.text(), /CineLibro/);
 
-  const styles = await fetch(`${baseUrl}/styles.css`);
+  const styles = await fetch(`${baseUrl}/css/estilos.css`);
   assert.equal(styles.status, 200);
   assert.match(await styles.text(), /color-scheme:\s*light/);
 });
 
-test('no entrega archivos que están fuera de public/', async () => {
-  for (const path of ['/server.js', '/package.json', '/..%2fserver.js', '/..%2f..%2fetc%2fpasswd', '/%']) {
+test('no entrega archivos que están fuera de frontend/', async () => {
+  for (const path of ['/backend/server.js', '/package.json', '/..%2fbackend%2fserver.js', '/..%2f..%2fetc%2fpasswd', '/%']) {
     assert.equal((await fetch(`${baseUrl}${path}`)).status, 404, path);
   }
 });

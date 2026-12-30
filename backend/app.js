@@ -1,11 +1,11 @@
 // Une las capas y decide quién atiende cada petición.
 const http = require('node:http');
-const { createEventManagerClient } = require('./eventos/gestor-eventos.cliente');
-const { createMovieService } = require('./peliculas/peliculas.servicio');
-const { createMovieRoutes } = require('./peliculas/peliculas.rutas');
-const { serveStatic } = require('./http/estaticos');
-const { sendJson } = require('./http/json');
-const { AppError } = require('./errores');
+const { createEventManagerClient } = require('./modules/eventos/gestor.cliente');
+const { createMovieService } = require('./modules/peliculas/peliculas.servicio');
+const { createMovieRoutes } = require('./modules/peliculas/peliculas.rutas');
+const { serveStatic } = require('./common/estaticos');
+const { sendJson } = require('./common/json');
+const { AppError } = require('./common/errores');
 
 function createApp({ eventManagerUrl }) {
   const eventManager = createEventManagerClient(eventManagerUrl);

@@ -1,6 +1,6 @@
 // Traduce cada petición HTTP a una operación del servicio.
-const { AppError } = require('../errores');
-const { readJson, sendJson } = require('../http/json');
+const { AppError } = require('../../common/errores');
+const { readJson, sendJson } = require('../../common/json');
 
 function createMovieRoutes(service) {
   const collection = {

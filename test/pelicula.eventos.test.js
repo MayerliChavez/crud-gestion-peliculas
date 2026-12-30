@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { rebuildMovies, selectMovieEvents } = require('../src/peliculas/pelicula.eventos');
+const { rebuildMovies, selectMovieEvents } = require('../backend/modules/peliculas/pelicula.eventos');
 
 const base = { source: 'crud-maye', entity: 'pelicula' };
 const rebuild = (history) => rebuildMovies(selectMovieEvents(history));
