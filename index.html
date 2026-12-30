@@ -36,7 +36,7 @@
           <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar título o director" /></label>
           <select id="availability" aria-label="Filtrar disponibilidad"><option value="all">Todas</option><option value="available">Disponibles</option><option value="unavailable">No disponibles</option></select>
         </div>
-        <div class="table-shell"><table><thead><tr><th>Película</th><th>Género</th><th>Año</th><th>Duración</th><th>Estado</th><th></th></tr></thead><tbody id="movieRows"></tbody></table>
+        <div class="table-shell"><table><thead><tr><th>Película</th><th>Género</th><th>Idioma</th><th>Año</th><th>Duración</th><th>Estado</th><th></th></tr></thead><tbody id="movieRows"></tbody></table>
           <div id="emptyState" class="empty-state" hidden><div class="empty-mark">✦</div><h3 id="emptyTitle">Todavía no hay películas</h3><p id="emptyMessage">Agrega la primera para iniciar tu catálogo.</p><button id="emptyAdd" class="button button-secondary">Agregar película</button></div>
           <div id="loading" class="loading">Cargando los eventos del gestor…</div>
         </div>
@@ -53,6 +53,7 @@
         <div class="field-grid">
           <label class="field">Director<input name="director" maxlength="120" required placeholder="Christopher Nolan" /></label>
           <label class="field">Género<input name="genero" maxlength="80" required placeholder="Ciencia ficción" /></label>
+          <label class="field">Idioma disponible<input name="idioma" maxlength="40" required placeholder="Ej. Español" /></label>
           <label class="field">Año<input name="anio" type="number" min="1888" max="2031" required placeholder="2014" /></label>
           <label class="field">Duración (min)<input name="duracion" type="number" min="1" max="1000" required placeholder="169" /></label>
         </div>

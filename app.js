@@ -103,6 +103,7 @@ function render() {
     const director = document.createElement('div'); director.className = 'movie-director'; director.textContent = movie.director;
     const titleCell = document.createElement('td'); titleCell.append(title, director); row.append(titleCell);
     const genre = document.createElement('span'); genre.className = 'genre'; genre.textContent = movie.genero; addCell(row, genre);
+    const language = document.createElement('span'); language.textContent = movie.idioma || 'No especificado'; addCell(row, language);
     const year = document.createElement('span'); year.textContent = movie.anio; addCell(row, year);
     const duration = document.createElement('span'); duration.textContent = `${movie.duracion} min`; addCell(row, duration);
     const status = document.createElement('span'); status.className = `status${movie.disponible ? '' : ' off'}`; status.textContent = movie.disponible ? 'Disponible' : 'No disponible'; addCell(row, status);
@@ -150,7 +151,7 @@ function openForm(movie = null) {
   $('formTitle').textContent = movie ? 'Editar película' : 'Nueva película';
   $('saveMovie').textContent = movie ? 'Guardar cambios' : 'Guardar';
   if (movie) {
-    for (const key of ['titulo', 'director', 'genero', 'anio', 'duracion']) form.elements[key].value = movie[key];
+    for (const key of ['titulo', 'director', 'genero', 'idioma', 'anio', 'duracion']) form.elements[key].value = movie[key] || '';
     form.elements.disponible.value = String(movie.disponible);
   }
   $('dialog').hidden = false;
@@ -190,6 +191,7 @@ async function saveMovie(event) {
     titulo: String(form.get('titulo')).trim(),
     director: String(form.get('director')).trim(),
     genero: String(form.get('genero')).trim(),
+    idioma: String(form.get('idioma')).trim(),
     anio: Number(form.get('anio')),
     duracion: Number(form.get('duracion')),
     disponible: form.get('disponible') === 'true',

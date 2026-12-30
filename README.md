@@ -35,8 +35,15 @@ Copia `.env.example` como `.env` si deseas cambiar la configuración:
 
 ```env
 PORT=8082
-EVENT_MANAGER_URL=http://localhost:3000
+EVENT_MANAGER_URL=http://127.0.0.1:3000
 ```
+
+## Conectar con el Event Manager local
+
+1. En una terminal, entra en la carpeta `epn-event-manager` del repositorio de mantenimiento y ejecuta `npm run start:dev`. Su puerto predeterminado es `3000`.
+2. En otra terminal, inicia este proyecto con `npm start` y abre <http://localhost:8082>.
+
+El navegador llama a `/api/events` en el servidor del CRUD; `server.js` reenvía esa solicitud a `http://127.0.0.1:3000/events`. La ruta `POST /events` y el DTO corresponden al [controlador del Event Manager](https://github.com/MayerliChavez/mantenimiento-software-equipo/blob/main/epn-event-manager/src/modules/events/events.controller.ts). No se habilita CORS porque la página habla únicamente con su propio servidor.
 
 ## Operaciones
 
@@ -54,6 +61,7 @@ La interfaz permite crear, listar, buscar, filtrar, editar y eliminar películas
     "titulo": "Interestelar",
     "director": "Christopher Nolan",
     "genero": "Ciencia ficción",
+    "idioma": "Español",
     "anio": 2014,
     "duracion": 169,
     "disponible": true

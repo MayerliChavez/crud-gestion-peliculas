@@ -32,7 +32,7 @@ const CONTENT_TYPES = {
 
 function createServer({
   publicDir = __dirname,
-  eventManagerUrl = process.env.EVENT_MANAGER_URL || 'http://localhost:3000',
+  eventManagerUrl = process.env.EVENT_MANAGER_URL || 'http://127.0.0.1:3000',
 } = {}) {
   const hub = new URL(eventManagerUrl);
   const transport = hub.protocol === 'https:' ? require('node:https') : http;
@@ -106,7 +106,7 @@ if (require.main === module) {
   const server = createServer();
   server.listen(port, () => {
     console.log(`CRUD de películas disponible en http://localhost:${port}`);
-    console.log(`Eventos enviados a ${process.env.EVENT_MANAGER_URL || 'http://localhost:3000'}`);
+    console.log(`Eventos enviados a ${process.env.EVENT_MANAGER_URL || 'http://127.0.0.1:3000'}`);
   });
 }
 
