@@ -1,9 +1,9 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { rebuildMovies, selectMovieEvents } = require('../backend/modules/peliculas/pelicula.eventos');
+const { rebuildMovies, sortMovieEvents } = require('../backend/modules/peliculas/pelicula.eventos');
 
 const base = { source: 'crud-maye', entity: 'pelicula' };
-const rebuild = (history) => rebuildMovies(selectMovieEvents(history));
+const rebuild = (history) => rebuildMovies(sortMovieEvents(history));
 
 test('ordena por fecha aunque cada tabla del gestor la llame distinto', () => {
   const history = [
@@ -12,7 +12,7 @@ test('ordena por fecha aunque cada tabla del gestor la llame distinto', () => {
     { ...base, action: 'CREATE', payload: '{"id":"1"}', recorded_at: '2026-11-27T10:00:00.000Z' },
     { ...base, action: 'CREATE', payload: '{"id":"2","titulo":"Viejo"}', recorded_at: '2026-11-27T10:01:00.000Z' },
   ];
-  assert.deepEqual(rebuild(history), [{ id: '2', titulo: 'Nuevo' }]);
+  assert.deepEqual(rebuild(history), [{ id: '2', titulo: 'Nuevo', prestamo: null }]);
 });
 
 test('ignora eventos de otros CRUD y payloads dañados', () => {

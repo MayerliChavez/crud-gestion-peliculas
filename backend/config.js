@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const ENV_FILE = path.join(__dirname, '..', '.env');
+const ROOT = path.join(__dirname, '..');
+const ENV_FILE = path.join(ROOT, '.env');
 
 // Las variables que ya existen en el sistema tienen prioridad sobre el archivo .env.
 function loadEnvFile(file) {
@@ -19,6 +20,7 @@ function loadConfig() {
   return {
     port: Number(process.env.PORT) || 8082,
     eventManagerUrl: process.env.EVENT_MANAGER_URL || 'http://127.0.0.1:3000',
+    temporaryFile: path.join(ROOT, 'data', 'temporal.json'),
   };
 }
 

@@ -1,71 +1,69 @@
-// Coordina la interfaz: guarda el estado y conecta los clics con el servidor.
+// Coordina la interfaz: guarda el estado y conecta cada acción con el servidor.
 import * as api from './api.js';
-import { $, renderCatalog, setConnected, showToast } from './vista.js';
-import { closeForm, openForm, readForm, setSaving } from './formulario.js';
+import { $, showToast } from './utiles.js';
+import { renderCatalog } from './catalogo.js';
+import { openDetail } from './detalle.js';
+import { openLoanForm, openMovieForm } from './formularios.js';
 
-const EMPTY_CATALOG = { peliculas: [], totalEventos: 0, actividad: [] };
+const REFRESH_MS = 15000;
 
-let catalog = EMPTY_CATALOG;
-let editing = null;
+const view = { search: '', genre: '', state: 'todas' };
+let catalog = { conectado: false, pendientes: 0, rechazados: 0, peliculas: [], actividad: [] };
 
-const render = () => renderCatalog(catalog, { onEdit: startEditing, onDelete: removeMovie });
+const render = () => renderCatalog(catalog, view, actions);
 
-async function loadCatalog() {
-  $('loading').hidden = false;
+async function refresh() {
+  catalog = await api.getCatalog();
+  render();
+}
+
+// Tras un cambio, vuelve a leer el catálogo y dice dónde quedó guardado.
+async function announce(message) {
+  await refresh();
+  showToast(catalog.pendientes ? `${message} Se enviará al gestor cuando vuelva.` : message);
+}
+
+async function attempt(task) {
   try {
-    catalog = await api.getCatalog();
-    setConnected(true);
+    await task();
   } catch (error) {
-    catalog = EMPTY_CATALOG;
-    setConnected(false);
-    showToast(`No se pudo leer el historial del gestor: ${error.message}`, true);
-  } finally {
-    $('loading').hidden = true;
-    render();
+    showToast(error.message, true);
   }
 }
 
-function startEditing(movie = null) {
-  editing = movie;
-  openForm(movie);
-}
-
-async function saveMovie(event) {
-  event.preventDefault();
-  const current = editing;
-  setSaving(true, current);
-  try {
-    if (current) await api.updateMovie(current.id, readForm());
-    else await api.createMovie(readForm());
-    closeForm();
-    showToast('Evento enviado al EPN Event Manager.');
-    await loadCatalog();
-  } catch (error) {
-    showToast(`No se guardó el evento: ${error.message}`, true);
-  } finally {
-    setSaving(false, current);
-  }
-}
-
-async function removeMovie(movie) {
-  if (!window.confirm(`¿Eliminar “${movie.titulo}” del catálogo?`)) return;
-  try {
+const actions = {
+  filter(state) { view.state = state; render(); },
+  open: (movie) => openDetail(movie, api.getHistory, actions),
+  add: () => openMovieForm(null, async (data) => {
+    await api.createMovie(data);
+    await announce('Película agregada.');
+  }),
+  edit: (movie) => openMovieForm(movie, async (data) => {
+    await api.updateMovie(movie.id, data);
+    await announce('Cambios guardados.');
+  }),
+  lend: (movie) => openLoanForm(movie, async (loan) => {
+    await api.lendMovie(movie.id, loan);
+    await announce('Préstamo registrado.');
+  }),
+  giveBack: (movie) => attempt(async () => {
+    await api.returnMovie(movie.id);
+    await announce(movie.prestamo ? 'Devolución registrada.' : 'Película disponible.');
+  }),
+  remove: (movie) => attempt(async () => {
+    if (!window.confirm(`¿Eliminar “${movie.titulo}” de tu videoclub?`)) return;
     await api.deleteMovie(movie.id);
-    showToast('Evento de eliminación enviado al gestor.');
-    await loadCatalog();
-  } catch (error) {
-    showToast(`No se envió el evento: ${error.message}`, true);
-  }
-}
+    await announce('Película eliminada.');
+  }),
+};
 
-$('addMovie').addEventListener('click', () => startEditing());
-$('emptyAdd').addEventListener('click', () => startEditing());
-$('closeDialog').addEventListener('click', closeForm);
-$('cancelDialog').addEventListener('click', closeForm);
-$('dialog').addEventListener('click', (event) => { if (event.target === $('dialog')) closeForm(); });
-$('movieForm').addEventListener('submit', saveMovie);
-$('search').addEventListener('input', render);
-$('availability').addEventListener('change', render);
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeForm(); });
+$('addMovie').addEventListener('click', actions.add);
+$('search').addEventListener('input', (event) => { view.search = event.target.value; render(); });
+$('genre').addEventListener('change', (event) => { view.genre = event.target.value; render(); });
 
-loadCatalog();
+// Al actualizar solo, no molesta si hay una ventana abierta o la pestaña está oculta.
+setInterval(() => {
+  if (!document.hidden && !document.querySelector('dialog[open]')) refresh().catch(() => {});
+}, REFRESH_MS);
+
+attempt(refresh);

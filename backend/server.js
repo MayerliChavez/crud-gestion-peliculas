@@ -2,9 +2,9 @@
 const { loadConfig } = require('./config');
 const { createApp } = require('./app');
 
-const { port, eventManagerUrl } = loadConfig();
+const { port, ...config } = loadConfig();
 
-createApp({ eventManagerUrl }).listen(port, () => {
+createApp(config).listen(port, () => {
   console.log(`CRUD de películas disponible en http://localhost:${port}`);
-  console.log(`Eventos enviados a ${eventManagerUrl}`);
+  console.log(`Eventos enviados a ${config.eventManagerUrl}`);
 });

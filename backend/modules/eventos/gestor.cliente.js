@@ -1,7 +1,10 @@
 // Único archivo que conoce la dirección y el formato HTTP del EPN Event Manager.
 const { AppError } = require('../../common/errores');
 
-const TIMEOUT_MS = 5000;
+const TIMEOUT_MS = 3000;
+
+// 503: el gestor no responde y conviene reintentar. 502: respondió, pero rechazó el evento.
+const unavailable = () => new AppError(503, 'EPN Event Manager no disponible');
 
 function createEventManagerClient(baseUrl) {
   const eventsUrl = `${baseUrl.replace(/\/+$/, '')}/events`;
@@ -13,11 +16,12 @@ function createEventManagerClient(baseUrl) {
       response = await fetch(eventsUrl, { ...options, signal: AbortSignal.timeout(TIMEOUT_MS) });
       body = await response.json();
     } catch {
-      throw new AppError(502, 'EPN Event Manager no disponible');
+      throw unavailable();
     }
+    if (response.status >= 500) throw unavailable();
     if (!response.ok || body?.ok === false) {
       const detail = [body?.message ?? `HTTP ${response.status}`].flat().join(', ');
-      throw new AppError(502, `EPN Event Manager rechazó la solicitud: ${detail}`);
+      throw new AppError(502, `EPN Event Manager rechazó el evento: ${detail}`);
     }
     return body;
   }
@@ -25,9 +29,7 @@ function createEventManagerClient(baseUrl) {
   return {
     async list() {
       const history = await request();
-      if (!Array.isArray(history)) {
-        throw new AppError(502, 'El gestor devolvió un historial con formato inesperado.');
-      }
+      if (!Array.isArray(history)) throw unavailable();
       return history;
     },
     register(event) {
