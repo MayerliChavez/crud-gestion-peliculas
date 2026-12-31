@@ -6,3 +6,5 @@ database.sqlite
 .idea/
 .vscode/
 npm-debug.log*
+
+data/
