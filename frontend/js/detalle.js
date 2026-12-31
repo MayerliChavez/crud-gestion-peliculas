@@ -1,6 +1,7 @@
 // Ventana con la ficha de una película y su historial de eventos.
 import { $, button, dayText, dueText, element, movieState } from './utiles.js';
-import { cover, loanButton, stateTag, timelineItem } from './catalogo.js';
+import { loanButton, stateTag, timelineItem } from './catalogo.js';
+import { cover } from './portadas.js';
 
 const dialog = $('detailDialog');
 
@@ -21,7 +22,7 @@ export function openDetail(movie, loadHistory, actions) {
   const closeThen = (action) => (item) => { dialog.close(); action(item); };
 
   dialog.replaceChildren(
-    cover(movie),
+    cover(movie, element('p', { className: 'cover-title', 'aria-hidden': 'true', text: movie.titulo })),
     element('div', { className: 'detail-info' },
       element('h2', { id: 'detailTitle', text: movie.titulo }),
       element('p', {}, stateTag(movie)),

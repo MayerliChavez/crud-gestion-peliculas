@@ -1,8 +1,8 @@
 // Dibuja la página principal: conexión, filtros, películas, préstamos y actividad.
+import { cover } from './portadas.js';
 import { $, button, dueText, element, momentText, movieState } from './utiles.js';
 
 const STATE_TEXT = { disponible: 'Disponible', prestada: 'Prestada', atrasada: 'Atrasada', guardada: 'No disponible' };
-const COVER_STYLES = 6;
 
 const FILTERS = [
   ['todas', 'Todas', () => true],
@@ -13,20 +13,6 @@ const FILTERS = [
 
 const clean = (text) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 
-// El mismo género siempre recibe el mismo color de portada.
-function coverStyle(genre) {
-  let sum = 0;
-  for (const letter of clean(genre)) sum = (sum * 22 + letter.codePointAt(0)) % 9973;
-  return `cover-${sum % COVER_STYLES}`;
-}
-
-export function cover(movie) {
-  return element('div', { className: `cover ${coverStyle(movie.genero)}`, 'aria-hidden': 'true' },
-    element('span', { className: 'cover-genre', text: movie.genero }),
-    element('span', { className: 'cover-title', text: movie.titulo }),
-    element('span', { className: 'cover-year', text: movie.anio }));
-}
-
 export function stateTag(movie) {
   const state = movieState(movie);
   return element('span', { className: `tag ${state}`, text: STATE_TEXT[state] });
@@ -34,16 +20,17 @@ export function stateTag(movie) {
 
 export function loanButton(movie, actions) {
   return movie.disponible
-    ? button('Prestar', () => actions.lend(movie))
+    ? button('Prestar', () => actions.lend(movie), 'primary')
     : button(movie.prestamo ? 'Marcar devuelta' : 'Marcar disponible', () => actions.giveBack(movie));
 }
 
 function movieCard(movie, actions) {
-  return element('article', { className: 'movie' },
-    cover(movie),
+  const title = element('h2', { className: 'cover-title' },
+    element('button', { type: 'button', className: 'movie-open', text: movie.titulo, onClick: () => actions.open(movie) }));
+  return element('article', { className: `movie ${movieState(movie)}` },
+    cover(movie, title),
     element('div', { className: 'movie-info' },
-      element('h2', {}, element('button', { type: 'button', className: 'movie-open', text: movie.titulo, onClick: () => actions.open(movie) })),
-      element('p', { className: 'muted', text: movie.director }),
+      element('p', { className: 'movie-director', text: movie.director }),
       element('p', { className: 'movie-state' }, stateTag(movie),
         movie.prestamo ? element('span', { text: movie.prestamo.persona }) : ''),
       loanButton(movie, actions)));
@@ -63,6 +50,19 @@ function renderConnection({ conectado, pendientes, rechazados }) {
   if (rechazados) text += ` · ${rechazados} sin aceptar`;
   if ($('connection').textContent !== text) $('connection').textContent = text;
   $('connection').className = `connection ${conectado ? 'on' : 'off'}`;
+}
+
+// El letrero de la cabecera resume cómo está el videoclub.
+function renderSign(movies) {
+  const count = (state) => movies.filter((movie) => movieState(movie) === state).length;
+  const late = count('atrasada');
+  const lines = [
+    [count('disponible'), 'disponibles'],
+    [count('prestada') + late, 'prestadas'],
+    [late, late === 1 ? 'atrasada' : 'atrasadas'],
+  ];
+  $('sign').replaceChildren(...lines.map(([number, text]) =>
+    element('li', {}, element('strong', { text: number }), ` ${text}`)));
 }
 
 function renderFilters(movies, view, onFilter) {
@@ -100,8 +100,8 @@ function renderMovies(movies, view, actions) {
 function renderLoans(movies, actions) {
   const loans = movies.filter((movie) => movie.prestamo)
     .sort((a, b) => a.prestamo.hasta.localeCompare(b.prestamo.hasta));
-  $('loans').replaceChildren(...(loans.length ? loans.map((movie) => element('li', { className: movieState(movie) },
-    element('button', { type: 'button', className: 'loan-open', text: movie.titulo, onClick: () => actions.open(movie) }),
+  $('loans').replaceChildren(...(loans.length ? loans.map((movie) => element('li', { className: `ticket ${movieState(movie)}` },
+    element('button', { type: 'button', className: 'ticket-open', text: movie.titulo, onClick: () => actions.open(movie) }),
     element('span', { text: `La tiene ${movie.prestamo.persona}` }),
     element('small', { text: dueText(movie.prestamo.hasta) })))
     : [element('li', { className: 'muted', text: 'No tienes películas prestadas.' })]));
@@ -109,6 +109,7 @@ function renderLoans(movies, actions) {
 
 export function renderCatalog(catalog, view, actions) {
   renderConnection(catalog);
+  renderSign(catalog.peliculas);
   renderGenres(catalog.peliculas, view);
   renderFilters(catalog.peliculas, view, actions.filter);
   renderMovies(catalog.peliculas, view, actions);

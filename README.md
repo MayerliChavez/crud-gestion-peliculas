@@ -36,10 +36,12 @@ frontend/
   index.html
   css/estilos.css
   img/icono.svg
+  fonts/                         Bungee, Anton y Outfit (licencia OFL)
   js/
     app.js                       Coordina la interfaz
     api.js                       Peticiones al backend
     catalogo.js                  Página principal
+    portadas.js                  Portada ilustrada de cada género
     detalle.js                   Ficha e historial de una película
     formularios.js               Agregar, editar y prestar
     utiles.js                    Funciones compartidas

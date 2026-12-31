@@ -3,26 +3,29 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1d2a44" />
+    <meta name="theme-color" content="#b3122e" />
     <title>CineLibro · Videoclub personal</title>
     <link rel="icon" href="/img/icono.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/css/estilos.css" />
     <script src="/js/app.js" type="module"></script>
   </head>
   <body>
-    <header class="topbar">
-      <div class="topbar-inner">
+    <header class="marquee">
+      <div class="topbar">
         <a class="brand" href="/"><span class="brand-icon" aria-hidden="true">▶</span>CineLibro</a>
         <p id="connection" class="connection" role="status">Conectando con el gestor…</p>
-        <button id="addMovie" class="button primary" type="button">Agregar película</button>
+      </div>
+      <div class="sign">
+        <div class="sign-board">
+          <h1>Mi videoclub</h1>
+          <ul id="sign" class="sign-lines"></ul>
+          <button id="addMovie" class="button primary" type="button">Agregar película</button>
+        </div>
       </div>
     </header>
 
     <main class="page">
-      <section class="catalog" aria-labelledby="catalogTitle">
-        <h1 id="catalogTitle">Mi videoclub</h1>
-        <p class="intro">Tus películas, a quién se las prestaste y cuándo vuelven.</p>
-
+      <section class="catalog" aria-label="Películas">
         <div class="toolbar">
           <input id="search" type="search" aria-label="Buscar" placeholder="Buscar por título, director o persona" />
           <select id="genre" aria-label="Filtrar por género"></select>
@@ -39,7 +42,7 @@
       <aside class="side">
         <section aria-labelledby="loansTitle">
           <h2 id="loansTitle">Por devolver</h2>
-          <ul id="loans" class="loans"></ul>
+          <ul id="loans" class="tickets"></ul>
         </section>
         <section aria-labelledby="activityTitle">
           <h2 id="activityTitle">Actividad reciente</h2>
